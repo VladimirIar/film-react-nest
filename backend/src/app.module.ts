@@ -4,6 +4,9 @@ import {ConfigModule} from "@nestjs/config";
 import * as path from "node:path";
 
 import {configProvider} from "./app.config.provider";
+import { FilmsModule } from './films/films.module';
+import { OrderModule } from './order/order.module';
+import { RepositoryModule } from './repository/repository.module';
 
 @Module({
   imports: [
@@ -11,9 +14,19 @@ import {configProvider} from "./app.config.provider";
           isGlobal: true,
           cache: true
       }),
-      // @todo: Добавьте раздачу статических файлов из public
+	FilmsModule,
+	OrderModule,
+  ServeStaticModule.forRoot(
+    {
+      rootPath: path.join(process.cwd(), 'public', 'content', 'afisha'),
+      serveRoot: '/content/afisha',
+    }
+  ),
+  RepositoryModule
   ],
   controllers: [],
   providers: [configProvider],
 })
-export class AppModule {}
+export class AppModule {
+
+}
