@@ -6,6 +6,6 @@ import { RepositoryModule } from 'src/repository/repository.module';
 @Module({
   imports: [RepositoryModule],
   controllers: [FilmsController],
-  providers: [FilmsService]
+  providers: [FilmsService],
 })
 export class FilmsModule {}

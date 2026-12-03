@@ -1,13 +1,11 @@
-import { ConfigService } from "@nestjs/config";
-import * as mongoose from "mongoose";
+import * as mongoose from 'mongoose';
+import { AppConfig } from 'src/app.config.provider';
 
 export const databaseProvider = {
   provide: 'DATABASE_CONNECTION',
-  useFactory: async(config: ConfigService) => {
-    const connection = await mongoose.connect(
-      config.getOrThrow<string>('DATABASE_URL')
-    );
+  useFactory: async (config: AppConfig) => {
+    const connection = await mongoose.connect(config.database.url);
     return connection.connection;
   },
-  inject: [ConfigService]
-}
+  inject: ['CONFIG'],
+};

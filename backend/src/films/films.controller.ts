@@ -3,14 +3,14 @@ import { FilmsService } from './films.service';
 
 @Controller('films')
 export class FilmsController {
-  constructor(private readonly filmsService: FilmsService){}
+  constructor(private readonly filmsService: FilmsService) {}
 
   @Get()
   findAll() {
-    return this.filmsService.findAll()
+    return this.filmsService.findAll();
   }
 
-  @Get('/:id/schedule') 
+  @Get('/:id/schedule')
   findSchedule(@Param('id') id: string) {
     return this.filmsService.findSchedule(id);
   }
