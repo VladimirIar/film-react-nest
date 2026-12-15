@@ -1,18 +1,16 @@
 import { Module } from '@nestjs/common';
-// import { FilmsMemoryRepository } from './films.repository';
-import { databaseProvider } from './database.provider';
-import { filmsProvider } from './films.provider';
-import { FilmsMongoRepository } from './films.mongo.repository';
-import { configProvider } from 'src/app.config.provider';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+import { Film } from './entities/film.entity';
+import { Schedule } from './entities/schedule.entity';
+import { FilmsTypeOrmRepository } from './films.typeorm.repository';
 
 @Module({
+  imports: [TypeOrmModule.forFeature([Film, Schedule])],
   providers: [
-    databaseProvider,
-    filmsProvider,
-    configProvider,
     {
       provide: 'FILMS_REPOSITORY',
-      useClass: FilmsMongoRepository,
+      useClass: FilmsTypeOrmRepository,
     },
   ],
   exports: ['FILMS_REPOSITORY'],

@@ -6,6 +6,8 @@ export const configProvider = {
     database: {
       driver: config.getOrThrow<string>('DATABASE_DRIVER'),
       url: config.getOrThrow<string>('DATABASE_URL'),
+      username: config.getOrThrow<string>('DATABASE_USERNAME'),
+      password: config.getOrThrow<string>('DATABASE_PASSWORD'),
     },
   }),
   inject: [ConfigService],
@@ -18,4 +20,6 @@ export interface AppConfig {
 export interface AppConfigDatabase {
   driver: string;
   url: string;
+  username: string;
+  password: string;
 }
