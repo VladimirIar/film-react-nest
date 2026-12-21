@@ -1,0 +1,9 @@
+services:
+  frontend:
+    build: !reset null
+
+  backend:
+    build: !reset null
+
+  nginx:
+    build: !reset null
