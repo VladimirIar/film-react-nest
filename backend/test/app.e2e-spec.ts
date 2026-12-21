@@ -9,11 +9,7 @@ import { FilmsController } from '../src/films/films.controller';
 import { FilmsService } from '../src/films/films.service';
 import { OrderController } from '../src/order/order.controller';
 import { OrderService } from '../src/order/order.service';
-import {
-  makeFilm,
-  makeFilmSummary,
-  makeOrder,
-} from './fixtures/film.fixture';
+import { makeFilm, makeFilmSummary, makeOrder } from './fixtures/film.fixture';
 
 describe('Film API (HTTP)', () => {
   let app: INestApplication;
@@ -89,9 +85,7 @@ describe('Film API (HTTP)', () => {
   });
 
   it('GET /api/afisha/films/:id/schedule returns 404 for an unknown film', async () => {
-    filmsService.findSchedule.mockRejectedValue(
-      new NotFoundException(),
-    );
+    filmsService.findSchedule.mockRejectedValue(new NotFoundException());
 
     await request(app.getHttpServer())
       .get('/api/afisha/films/unknown-id/schedule')

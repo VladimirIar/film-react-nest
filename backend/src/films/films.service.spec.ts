@@ -1,10 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import { FilmsService } from './films.service';
 import { FilmsRepository } from '../repository/films.repository.interface';
-import {
-  makeFilm,
-  makeFilmSummary,
-} from '../../test/fixtures/film.fixture';
+import { makeFilm, makeFilmSummary } from '../../test/fixtures/film.fixture';
 
 describe('FilmsService', () => {
   let service: FilmsService;
@@ -61,9 +58,9 @@ describe('FilmsService', () => {
     it('should throw an error if the film does not exist', async () => {
       repository.findById.mockResolvedValue(null);
 
-      await expect(
-        service.findSchedule('unknown-id'),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.findSchedule('unknown-id')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 });

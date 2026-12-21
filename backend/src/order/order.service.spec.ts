@@ -1,13 +1,7 @@
-import {
-  BadRequestException,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { OrderService } from './order.service';
 import { FilmsRepository } from '../repository/films.repository.interface';
-import {
-  makeFilm,
-  makeOrder,
-} from '../../test/fixtures/film.fixture';
+import { makeFilm, makeOrder } from '../../test/fixtures/film.fixture';
 
 describe('OrderService', () => {
   let service: OrderService;
@@ -65,9 +59,9 @@ describe('OrderService', () => {
     it('should reject an order for a non-existing film', async () => {
       repository.findById.mockResolvedValue(null);
 
-      await expect(
-        service.createOrder(makeOrder()),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.createOrder(makeOrder())).rejects.toThrow(
+        NotFoundException,
+      );
 
       expect(repository.bookSeats).not.toHaveBeenCalled();
     });
@@ -76,27 +70,27 @@ describe('OrderService', () => {
       const order = makeOrder();
       order.tickets[0].session = 'unknown-session';
 
-      await expect(
-        service.createOrder(order),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.createOrder(order)).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('should reject an invalid seat number', async () => {
       const order = makeOrder();
       order.tickets[0].seat = 100;
 
-      await expect(
-        service.createOrder(order),
-      ).rejects.toThrow('Invalid seat number');
+      await expect(service.createOrder(order)).rejects.toThrow(
+        'Invalid seat number',
+      );
     });
 
     it('should reject incorrect ticket data', async () => {
       const order = makeOrder();
       order.tickets[0].price = 1;
 
-      await expect(
-        service.createOrder(order),
-      ).rejects.toThrow('Invalid ticket data');
+      await expect(service.createOrder(order)).rejects.toThrow(
+        'Invalid ticket data',
+      );
     });
 
     it('should reject an already taken seat', async () => {
@@ -105,9 +99,9 @@ describe('OrderService', () => {
 
       repository.findById.mockResolvedValue(film);
 
-      await expect(
-        service.createOrder(makeOrder()),
-      ).rejects.toThrow('Seat already taken');
+      await expect(service.createOrder(makeOrder())).rejects.toThrow(
+        'Seat already taken',
+      );
 
       expect(repository.bookSeats).not.toHaveBeenCalled();
     });
@@ -117,9 +111,9 @@ describe('OrderService', () => {
 
       order.tickets.push({ ...order.tickets[0] });
 
-      await expect(
-        service.createOrder(order),
-      ).rejects.toThrow('Duplicate seat');
+      await expect(service.createOrder(order)).rejects.toThrow(
+        'Duplicate seat',
+      );
 
       expect(repository.bookSeats).not.toHaveBeenCalled();
     });
@@ -127,9 +121,9 @@ describe('OrderService', () => {
     it('should reject an unsuccessful booking', async () => {
       repository.bookSeats.mockResolvedValue(false);
 
-      await expect(
-        service.createOrder(makeOrder()),
-      ).rejects.toThrow(BadRequestException);
+      await expect(service.createOrder(makeOrder())).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 });

@@ -62,9 +62,9 @@ describe('OrderController', () => {
         new BadRequestException('Seat already taken'),
       );
 
-      await expect(
-        controller.createOrder(order),
-      ).rejects.toThrow('Seat already taken');
+      await expect(controller.createOrder(order)).rejects.toThrow(
+        'Seat already taken',
+      );
     });
   });
 });

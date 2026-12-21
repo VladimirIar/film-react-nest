@@ -2,18 +2,13 @@ import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { FilmsController } from './films.controller';
 import { FilmsService } from './films.service';
-import {
-  makeFilm,
-  makeFilmSummary,
-} from '../../test/fixtures/film.fixture';
+import { makeFilm, makeFilmSummary } from '../../test/fixtures/film.fixture';
 
 describe('FilmsController', () => {
   let controller: FilmsController;
   let module: TestingModule;
 
-  let service: jest.Mocked<
-    Pick<FilmsService, 'findAll' | 'findSchedule'>
-  >;
+  let service: jest.Mocked<Pick<FilmsService, 'findAll' | 'findSchedule'>>;
 
   beforeEach(async () => {
     service = {
@@ -89,9 +84,9 @@ describe('FilmsController', () => {
         new NotFoundException('Film not found'),
       );
 
-      await expect(
-        controller.findSchedule('unknown-id'),
-      ).rejects.toThrow(NotFoundException);
+      await expect(controller.findSchedule('unknown-id')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 });
