@@ -52,13 +52,6 @@ jobs:
         run: |
           docker compose up -d --wait database
 
-      - name: Initialize database
-        run: |
-          for file in prac.init.sql prac.films.sql prac.schedules.sql; do
-            docker compose exec -T database sh -c \
-              'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
-              < "backend/test/$file"
-          done
 
       - name: Start backend
         run: |

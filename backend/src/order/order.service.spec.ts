@@ -38,11 +38,13 @@ describe('OrderService', () => {
 
       expect(repository.bookSeats).toHaveBeenCalledTimes(1);
 
-      expect(repository.bookSeats).toHaveBeenCalledWith(
-        order.tickets[0].film,
-        order.tickets[0].session,
-        ['1:1'],
-      );
+      expect(repository.bookSeats).toHaveBeenCalledWith([
+        {
+          filmId: order.tickets[0].film,
+          sessionId: order.tickets[0].session,
+          seats: ['1:1'],
+        },
+      ]);
     });
 
     it('should reject an empty order', async () => {
@@ -124,6 +126,45 @@ describe('OrderService', () => {
       await expect(service.createOrder(makeOrder())).rejects.toThrow(
         BadRequestException,
       );
+    });
+    it('should book tickets for different sessions in one call', async () => {
+      const film = makeFilm();
+
+      const secondSession = {
+        ...film.schedule[0],
+        id: 'session-2',
+        taken: [],
+      };
+
+      film.schedule.push(secondSession);
+      repository.findById.mockResolvedValue(film);
+
+      const order = makeOrder();
+
+      order.tickets.push({
+        ...order.tickets[0],
+        session: secondSession.id,
+        daytime: secondSession.daytime,
+      });
+
+      const result = await service.createOrder(order);
+
+      expect(result.total).toBe(2);
+
+      expect(repository.bookSeats).toHaveBeenCalledTimes(1);
+
+      expect(repository.bookSeats).toHaveBeenCalledWith([
+        {
+          filmId: film.id,
+          sessionId: film.schedule[0].id,
+          seats: ['1:1'],
+        },
+        {
+          filmId: film.id,
+          sessionId: secondSession.id,
+          seats: ['1:1'],
+        },
+      ]);
     });
   });
 });

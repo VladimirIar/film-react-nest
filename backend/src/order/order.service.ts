@@ -4,33 +4,30 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { FilmsRepository } from 'src/repository/films.repository.interface';
+import {
+  FilmsRepository,
+  SeatBooking,
+} from 'src/repository/films.repository.interface';
 import { CreateOrderDTO, TicketResponse } from './dto/order.dto';
 import { randomUUID } from 'node:crypto';
 
 @Injectable()
 export class OrderService {
   constructor(
-    @Inject('FILMS_REPOSITORY') private readonly repostory: FilmsRepository,
+    @Inject('FILMS_REPOSITORY')
+    private readonly repository: FilmsRepository,
   ) {}
 
   async createOrder(dto: CreateOrderDTO) {
     const items: TicketResponse[] = [];
-    const bookings = new Map<
-      string,
-      {
-        filmId: string;
-        sessionId: string;
-        seats: string[];
-      }
-    >();
+    const bookings = new Map<string, SeatBooking>();
 
     if (!dto.tickets?.length) {
       throw new BadRequestException('Tickets required');
     }
 
     for (const ticket of dto.tickets) {
-      const film = await this.repostory.findById(ticket.film);
+      const film = await this.repository.findById(ticket.film);
 
       if (!film) {
         throw new NotFoundException('Film not found');
@@ -39,6 +36,7 @@ export class OrderService {
       const session = film.schedule.find(
         (session) => session.id === ticket.session,
       );
+
       if (!session) {
         throw new NotFoundException('session not found');
       }
@@ -53,6 +51,7 @@ export class OrderService {
       ) {
         throw new BadRequestException('Invalid seat number');
       }
+
       if (
         ticket.price !== session.price ||
         ticket.daytime !== session.daytime
@@ -61,6 +60,7 @@ export class OrderService {
       }
 
       const seat = `${ticket.row}:${ticket.seat}`;
+
       if (session.taken.includes(seat)) {
         throw new BadRequestException('Seat already taken');
       }
@@ -86,17 +86,12 @@ export class OrderService {
       });
     }
 
-    for (const booking of bookings.values()) {
-      const success = await this.repostory.bookSeats(
-        booking.filmId,
-        booking.sessionId,
-        booking.seats,
-      );
+    const success = await this.repository.bookSeats([...bookings.values()]);
 
-      if (!success) {
-        throw new BadRequestException('seat already taken');
-      }
+    if (!success) {
+      throw new BadRequestException('seat already taken');
     }
+
     return {
       total: items.length,
       items,
