@@ -6,35 +6,80 @@ on:
       - '**'
     tags:
       - '**'
+
 env:
   DIR_TESTS: /tmp/tests-back-to-the-film
   REP_TESTS: https://git.sourcecraft.dev/practicum/tests-back-to-the-film.git
+
 jobs:
   test_backend:
     runs-on: ubuntu-latest
+
     steps:
-    - name: Set up GitHub Actions
-      uses: actions/checkout@v4
-    - name: Use Node.js 18.x
-      uses: actions/setup-node@v4
-      with:
-        node-version: 18.x
-    - name: Get testing lib
-      run: set -eu && git clone --depth 1 $REP_TESTS $DIR_TESTS
-    - name: Run tests
-      run: bash $DIR_TESTS/bin/backend.sh
+      - name: Set up GitHub Actions
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 18.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18.x
+
+      - name: Get testing lib
+        run: set -eu && git clone --depth 1 $REP_TESTS $DIR_TESTS
+
+      - name: Run tests
+        run: bash $DIR_TESTS/bin/backend.sh
+
   test_endpoints:
     runs-on: ubuntu-latest
+
     steps:
-    - name: Set up GitHub Actions
-      uses: actions/checkout@v4
-    - name: Use Node.js 18.x
-      uses: actions/setup-node@v4
-      with:
-        node-version: 18.x
-    - name: Get testing lib
-      run: set -eu && git clone --depth 1 $REP_TESTS $DIR_TESTS
-    - name: Start project
-      run: bash $DIR_TESTS/bin/start_project.sh
-    - name: Run tests
-      run: bash $DIR_TESTS/bin/endpoints.sh
+      - name: Set up GitHub Actions
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 18.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18.x
+
+      - name: Get testing lib
+        run: set -eu && git clone --depth 1 $REP_TESTS $DIR_TESTS
+
+      - name: Prepare environment
+        run: cp .env.example .env
+
+      - name: Start PostgreSQL
+        run: |
+          docker compose up -d --wait database
+
+
+      - name: Start backend
+        run: |
+          docker compose \
+            -f docker-compose.yml \
+            -f docker-compose.test.yml \
+            up -d --build --wait backend
+
+      - name: Check API availability
+        run: |
+          curl --fail http://127.0.0.1:3000/api/afisha/films
+
+      - name: Run tests
+        env:
+          BASE_URL: http://127.0.0.1:3000/api/afisha/
+          NODE_OPTIONS: --dns-result-order=ipv4first
+        run: bash $DIR_TESTS/bin/endpoints.sh
+
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --no-color database backend
+
+      - name: Stop containers
+        if: always()
+        run: |
+          docker compose \
+            -f docker-compose.yml \
+            -f docker-compose.test.yml \
+            down -v

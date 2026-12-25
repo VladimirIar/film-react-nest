@@ -1,48 +1,67 @@
-# FILM!
+# Film React Nest
 
-## Установка
+Веб-приложение для просмотра афиши кинотеатра,
+выбора сеансов и бронирования билетов.
 
-### MongoDB
+## Ссылка на проект
 
-Установите MongoDB скачав дистрибутив с официального сайта или с помощью пакетного менеджера вашей ОС. Также можно воспользоваться Docker (см. ветку `feat/docker`.
+http://film-vladimir.nomorepartiessite.ru
 
-Выполните скрипт `test/mongodb_initial_stub.js` в консоли `mongo`.
+## API
 
-### Бэкенд
+http://film-vladimir.nomorepartiessite.ru/api/afisha/films
 
-Перейдите в папку с исходным кодом бэкенда
+## Стек технологий
 
-`cd backend`
+- Frontend: React, TypeScript, Vite
+- Backend: NestJS, TypeScript
+- Database: PostgreSQL
+- ORM: TypeORM
+- Testing: Jest
+- Web server: Nginx
+- Containerization: Docker, Docker Compose
+- CI: GitHub Actions
+- Container Registry: GHCR
+- Hosting: Yandex Cloud
 
-Установите зависимости (точно такие же, как в package-lock.json) помощью команд
+## Локальный запуск
 
-`npm ci` или `yarn install --frozen-lockfile`
-
-Создайте `.env` файл из примера `.env.example`, в нём укажите:
-
-* `DATABASE_DRIVER` - тип драйвера СУБД - в нашем случае это `mongodb` 
-* `DATABASE_URL` - адрес СУБД MongoDB, например `mongodb://127.0.0.1:27017/practicum`.  
-
-MongoDB должна быть установлена и запущена.
-
-Запустите бэкенд:
-
-`npm start:debug`
-
-Для проверки запустите API-сценарии ниже.
-
-
-
-
-
-## Проверка API
-
-Запустите backend и тестовую базу, затем в отдельной папке выполните:
+Создать файл `.env` на основе `.env.example`.
 
 ```bash
-git clone https://git.sourcecraft.dev/practicum/tests-back-to-the-film.git
-cd tests-back-to-the-film
-BASE_URL=http://localhost:3000/api/afisha/ bash api/run.sh
+docker compose up -d --build
 ```
 
-Нужен Node.js 18 или новее. Проверки изменяют данные: используйте отдельную тестовую базу. Результаты выводятся в консоль и `api/test-results/results.json`.
+Приложение доступно по адресу http://localhost.
+
+## Тестирование бэкенда
+
+```bash
+cd backend
+npm ci
+npm test
+```
+
+## Логирование
+
+Приложение поддерживает три формата логирования:
+
+- DevLogger
+- JsonLogger
+- TskvLogger
+
+Формат логирования выбирается через переменную
+окружения LOGGER_TYPE.
+
+## Деплой
+
+Docker-образы автоматически собираются и публикуются
+в GitHub Container Registry через GitHub Actions.
+
+На удалённом сервере приложение запускается
+с помощью Docker Compose.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --no-build
+```

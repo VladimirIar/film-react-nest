@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Film } from '../films/dto/films.dto';
-import { FilmsRepository } from './films.repository.interface';
-
+import { FilmsRepository, SeatBooking } from './films.repository.interface';
 @Injectable()
 export class FilmsMemoryRepository implements FilmsRepository {
   private films: Film[] = [
@@ -589,22 +588,48 @@ export class FilmsMemoryRepository implements FilmsRepository {
     return this.films.find((film) => film.id === id) ?? null;
   }
 
-  async bookSeats(
-    filmId: string,
-    sessionId: string,
-    seats: string[],
-  ): Promise<boolean> {
-    const film = this.films.find((film) => film.id === filmId);
-    const session = film?.schedule.find((session) => session.id === sessionId);
-
-    if (!session) {
-      return false;
-    }
-    if (seats.some((seat) => session.taken.includes(seat))) {
+  async bookSeats(bookings: SeatBooking[]): Promise<boolean> {
+    if (!bookings.length) {
       return false;
     }
 
-    session.taken.push(...seats);
+    const updates: {
+      taken: string[];
+      seats: string[];
+    }[] = [];
+
+    const processedSessions = new Set<string>();
+
+    for (const { filmId, sessionId, seats } of bookings) {
+      const film = this.films.find((film) => film.id === filmId);
+
+      const session = film?.schedule.find(
+        (session) => session.id === sessionId,
+      );
+
+      if (!session || processedSessions.has(sessionId)) {
+        return false;
+      }
+
+      processedSessions.add(sessionId);
+
+      if (!seats.length || new Set(seats).size !== seats.length) {
+        return false;
+      }
+
+      if (seats.some((seat) => session.taken.includes(seat))) {
+        return false;
+      }
+
+      updates.push({
+        taken: session.taken,
+        seats,
+      });
+    }
+
+    for (const { taken, seats } of updates) {
+      taken.push(...seats);
+    }
 
     return true;
   }

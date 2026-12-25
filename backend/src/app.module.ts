@@ -10,12 +10,15 @@ import { ConfigService } from '@nestjs/config';
 import { Film } from './repository/entities/film.entity';
 import { Schedule } from './repository/entities/schedule.entity';
 
+import { LoggerModule } from './logger/logger.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       cache: true,
     }),
+    LoggerModule,
     FilmsModule,
     OrderModule,
     ServeStaticModule.forRoot({
@@ -46,7 +49,7 @@ import { Schedule } from './repository/entities/schedule.entity';
           entities: [Film, Schedule],
 
           synchronize: false,
-          logging: true,
+          logging: config.get<string>('LOGGER_TYPE', 'dev') === 'dev',
         };
       },
     }),
